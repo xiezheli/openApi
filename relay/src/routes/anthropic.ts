@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import axios, { AxiosError } from 'axios';
-import { prisma } from '../index.js';
+import { prisma } from '../config/database.js';
 import { RelayRequest } from '../middleware/auth.js';
 import { ProxyError } from '../middleware/errorHandler.js';
 

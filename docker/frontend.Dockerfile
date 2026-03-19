@@ -3,9 +3,14 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
 
-COPY . .
+COPY frontend/package*.json ./frontend/
+COPY frontend/next.config.js ./frontend/
+COPY frontend/tsconfig.json ./frontend/
+COPY frontend/src ./frontend/src/
+
+WORKDIR /app/frontend
+RUN npm install
 RUN npm run build
 
 FROM node:20-alpine
@@ -14,9 +19,13 @@ WORKDIR /app
 
 RUN npm install -g serve
 
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next/standalone ./
-COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/frontend/public ./frontend/public
+COPY --from=builder /app/frontend/.next/standalone ./frontend/
+COPY --from=builder /app/frontend/.next/static ./frontend/.next/static
+
+WORKDIR /app/frontend
+
+ENV NODE_ENV=production
 
 EXPOSE 3000
 

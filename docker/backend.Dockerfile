@@ -3,12 +3,19 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
 
-COPY prisma ./prisma
+COPY backend/package*.json ./backend/
+COPY backend/tsconfig.json ./backend/
+COPY backend/src ./backend/src/
+COPY backend/prisma ./backend/prisma/
+
+WORKDIR /app/backend
+RUN npm install
 RUN npx prisma generate
 
-COPY . .
+WORKDIR /app
+RUN cp -r backend/node_modules ./backend/
+WORKDIR /app/backend
 RUN npm run build
 
 FROM node:20-alpine
@@ -17,10 +24,15 @@ WORKDIR /app
 
 RUN apk add --no-cache postgresql-client
 
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules/.prisma ./node_modules/.prisma
-COPY package*.json ./
+COPY --from=builder /app/backend/node_modules ./backend/node_modules
+COPY --from=builder /app/backend/dist ./backend/dist
+COPY --from=builder /app/backend/node_modules/.prisma ./backend/node_modules/.prisma
+COPY --from=builder /app/backend/package*.json ./backend/
+COPY --from=builder /app/backend/prisma ./backend/prisma
+
+WORKDIR /app/backend
+
+ENV NODE_ENV=production
 
 EXPOSE 3001
 

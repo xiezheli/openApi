@@ -1,14 +1,13 @@
+export { prisma } from './config/database.js';
+
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
-import { PrismaClient } from '@prisma/client';
 import { anthropicProxy } from './routes/anthropic.js';
 import { openaiProxy } from './routes/openai.js';
 import { validateApiKey } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { config } from './config/index.js';
-
-export const prisma = new PrismaClient();
 
 const app = express();
 

@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { prisma } from '../index.js';
+import { prisma } from '../config/database.js';
 
 export interface RelayRequest extends Request {
   apiKeyId?: string;

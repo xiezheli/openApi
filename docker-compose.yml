@@ -33,8 +33,8 @@ services:
 
   relay:
     build:
-      context: ./relay
-      dockerfile: ../docker/relay.Dockerfile
+      context: .
+      dockerfile: ./docker/relay.Dockerfile
     container_name: claude-relay-proxy
     ports:
       - "3000:3000"
@@ -52,8 +52,8 @@ services:
 
   backend:
     build:
-      context: ./backend
-      dockerfile: ../docker/backend.Dockerfile
+      context: .
+      dockerfile: ./docker/backend.Dockerfile
     container_name: claude-relay-backend
     ports:
       - "3001:3001"
@@ -69,8 +69,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: ../docker/frontend.Dockerfile
+      context: .
+      dockerfile: ./docker/frontend.Dockerfile
     container_name: claude-relay-frontend
     ports:
       - "3002:3000"
