@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  name          String?
+  role          Role     @default(USER)
+  apiKeys       ApiKey[]
+  usageLogs     UsageLog[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model ApiKey {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  name        String?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isActive    Boolean  @default(true)
+  usageCount  Int      @default(0)
+  usageLogs   UsageLog[]
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime?
+}
+
+model Provider {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  type        ProviderType
+  baseUrl     String
+  apiKey      String?
+  isActive    Boolean  @default(true)
+  priority    Int      @default(0)
+  config      Json?
+  models      Model[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+enum ProviderType {
+  ANTHROPIC
+  OPENAI
+  OPENROUTER
+  ZHIPU
+  CUSTOM
+}
+
+model Model {
+  id          String   @id @default(cuid())
+  name        String
+  providerId  String
+  provider    Provider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  @@unique([name, providerId])
+}
+
+model UsageLog {
+  id          String   @id @default(cuid())
+  apiKeyId    String
+  apiKey      ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  model       String
+  inputTokens Int      @default(0)
+  outputTokens Int     @default(0)
+  cost        Float    @default(0)
+  latency     Int      @default(0)
+  status      String
+  error       String?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+}
+
+model Setting {
+  id    String @id @default(cuid())
+  key   String @unique
+  value Json
+}
